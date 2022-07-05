@@ -1,0 +1,36 @@
+from database import TaskDatabase
+from models import Task
+import sqlite3
+
+class TaskService:
+    def __init__(self, db_path="tasks.db"):
+        self.db = TaskDatabase(db_path)
+    
+    def add_task(self, title, description="", tags=""):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT INTO tasks (title, description, tags)
+            VALUES (?, ?, ?)
+        ''', (title, description, tags))
+        task_id = cursor.lastrowid
+        conn.commit()
+        conn.close()
+        return task_id
+    
+    def get_all_tasks(self):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM tasks ORDER BY created_at DESC')
+        rows = cursor.fetchall()
+        conn.close()
+        return [Task.from_row(row) for row in rows]
+    
+    def delete_task(self, task_id):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        cursor.execute('DELETE FROM tasks WHERE id = ?', (task_id,))
+        deleted = cursor.rowcount > 0
+        conn.commit()
+        conn.close()
+        return deleted
