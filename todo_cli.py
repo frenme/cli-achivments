@@ -1,12 +1,58 @@
 #!/usr/bin/env python3
 import argparse
 import sys
+from task_service import TaskService
+
+def add_task(args):
+    service = TaskService()
+    task_id = service.add_task(args.title, args.description or "", args.tags or "")
+    print(f"Task added with ID: {task_id}")
+
+def list_tasks(args):
+    service = TaskService()
+    tasks = service.get_all_tasks()
+    if not tasks:
+        print("No tasks found.")
+        return
+    
+    for task in tasks:
+        status_icon = "✓" if task.status == "completed" else "○"
+        print(f"[{task.id}] {status_icon} {task.title}")
+        if task.description:
+            print(f"    {task.description}")
+        if task.tags:
+            print(f"    Tags: {task.tags}")
+
+def delete_task(args):
+    service = TaskService()
+    if service.delete_task(args.id):
+        print(f"Task {args.id} deleted.")
+    else:
+        print(f"Task {args.id} not found.")
 
 def main():
     parser = argparse.ArgumentParser(description='Local TODO manager')
+    subparsers = parser.add_subparsers(dest='command', help='Available commands')
+    
+    add_parser = subparsers.add_parser('add', help='Add new task')
+    add_parser.add_argument('title', help='Task title')
+    add_parser.add_argument('-d', '--description', help='Task description')
+    add_parser.add_argument('-t', '--tags', help='Task tags')
+    add_parser.set_defaults(func=add_task)
+    
+    list_parser = subparsers.add_parser('list', help='List all tasks')
+    list_parser.set_defaults(func=list_tasks)
+    
+    delete_parser = subparsers.add_parser('delete', help='Delete task')
+    delete_parser.add_argument('id', type=int, help='Task ID')
+    delete_parser.set_defaults(func=delete_task)
+    
     args = parser.parse_args()
     
-    print("TODO CLI - Version 0.1")
+    if hasattr(args, 'func'):
+        args.func(args)
+    else:
+        parser.print_help()
 
 if __name__ == "__main__":
     main()
