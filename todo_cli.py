@@ -30,6 +30,13 @@ def delete_task(args):
     else:
         print(f"Task {args.id} not found.")
 
+def complete_task(args):
+    service = TaskService()
+    if service.update_task_status(args.id, "completed"):
+        print(f"Task {args.id} marked as completed.")
+    else:
+        print(f"Task {args.id} not found.")
+
 def main():
     parser = argparse.ArgumentParser(description='Local TODO manager')
     subparsers = parser.add_subparsers(dest='command', help='Available commands')
@@ -46,6 +53,10 @@ def main():
     delete_parser = subparsers.add_parser('delete', help='Delete task')
     delete_parser.add_argument('id', type=int, help='Task ID')
     delete_parser.set_defaults(func=delete_task)
+    
+    complete_parser = subparsers.add_parser('complete', help='Mark task as completed')
+    complete_parser.add_argument('id', type=int, help='Task ID')
+    complete_parser.set_defaults(func=complete_task)
     
     args = parser.parse_args()
     

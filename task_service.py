@@ -34,3 +34,15 @@ class TaskService:
         conn.commit()
         conn.close()
         return deleted
+    
+    def update_task_status(self, task_id, status):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        cursor.execute('''
+            UPDATE tasks SET status = ?, updated_at = CURRENT_TIMESTAMP 
+            WHERE id = ?
+        ''', (status, task_id))
+        updated = cursor.rowcount > 0
+        conn.commit()
+        conn.close()
+        return updated
