@@ -18,10 +18,15 @@ class TaskService:
         conn.close()
         return task_id
     
-    def get_all_tasks(self):
+    def get_all_tasks(self, status_filter=None):
         conn = self.db.get_connection()
         cursor = conn.cursor()
-        cursor.execute('SELECT * FROM tasks ORDER BY created_at DESC')
+        
+        if status_filter:
+            cursor.execute('SELECT * FROM tasks WHERE status = ? ORDER BY created_at DESC', (status_filter,))
+        else:
+            cursor.execute('SELECT * FROM tasks ORDER BY created_at DESC')
+        
         rows = cursor.fetchall()
         conn.close()
         return [Task.from_row(row) for row in rows]
