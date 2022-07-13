@@ -11,7 +11,8 @@ def add_task(args):
 def list_tasks(args):
     service = TaskService()
     status_filter = getattr(args, 'status', None)
-    tasks = service.get_all_tasks(status_filter)
+    tag_filter = getattr(args, 'tag', None)
+    tasks = service.get_all_tasks(status_filter, tag_filter)
     
     if not tasks:
         print("No tasks found.")
@@ -51,6 +52,7 @@ def main():
     
     list_parser = subparsers.add_parser('list', help='List all tasks')
     list_parser.add_argument('-s', '--status', choices=['pending', 'completed'], help='Filter by status')
+    list_parser.add_argument('--tag', help='Filter by tag')
     list_parser.set_defaults(func=list_tasks)
     
     delete_parser = subparsers.add_parser('delete', help='Delete task')

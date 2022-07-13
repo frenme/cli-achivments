@@ -18,12 +18,24 @@ class TaskService:
         conn.close()
         return task_id
     
-    def get_all_tasks(self, status_filter=None):
+    def get_all_tasks(self, status_filter=None, tag_filter=None):
         conn = self.db.get_connection()
         cursor = conn.cursor()
         
+        where_clauses = []
+        params = []
+        
         if status_filter:
-            cursor.execute('SELECT * FROM tasks WHERE status = ? ORDER BY created_at DESC', (status_filter,))
+            where_clauses.append('status = ?')
+            params.append(status_filter)
+        
+        if tag_filter:
+            where_clauses.append('tags LIKE ?')
+            params.append(f'%{tag_filter}%')
+        
+        if where_clauses:
+            query = f'SELECT * FROM tasks WHERE {" AND ".join(where_clauses)} ORDER BY created_at DESC'
+            cursor.execute(query, params)
         else:
             cursor.execute('SELECT * FROM tasks ORDER BY created_at DESC')
         
