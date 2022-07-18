@@ -3,6 +3,7 @@ import argparse
 import sys
 from task_service import TaskService
 from export import TaskExporter
+from tabulate import tabulate
 
 def add_task(args):
     service = TaskService()
@@ -19,13 +20,23 @@ def list_tasks(args):
         print("No tasks found.")
         return
     
+    table_data = []
     for task in tasks:
         status_icon = "✓" if task.status == "completed" else "○"
-        print(f"[{task.id}] {status_icon} {task.title}")
-        if task.description:
-            print(f"    {task.description}")
-        if task.tags:
-            print(f"    Tags: {task.tags}")
+        description = task.description[:50] + "..." if len(task.description) > 50 else task.description
+        tags = task.tags or ""
+        
+        table_data.append([
+            task.id,
+            status_icon,
+            task.title,
+            description,
+            tags,
+            str(task.created_at)[:19]
+        ])
+    
+    headers = ["ID", "Status", "Title", "Description", "Tags", "Created"]
+    print(tabulate(table_data, headers=headers, tablefmt="grid"))
 
 def delete_task(args):
     service = TaskService()
