@@ -1,6 +1,7 @@
 from database import TaskDatabase
 from models import Task
 import sqlite3
+from datetime import datetime, timedelta
 
 class TaskService:
     def __init__(self, db_path="tasks.db"):
@@ -18,7 +19,7 @@ class TaskService:
         conn.close()
         return task_id
     
-    def get_all_tasks(self, status_filter=None, tag_filter=None):
+    def get_all_tasks(self, status_filter=None, tag_filter=None, date_filter=None):
         conn = self.db.get_connection()
         cursor = conn.cursor()
         
@@ -32,6 +33,16 @@ class TaskService:
         if tag_filter:
             where_clauses.append('tags LIKE ?')
             params.append(f'%{tag_filter}%')
+        
+        if date_filter:
+            if date_filter == 'today':
+                today = datetime.now().date()
+                where_clauses.append('DATE(created_at) = ?')
+                params.append(str(today))
+            elif date_filter == 'week':
+                week_ago = (datetime.now() - timedelta(days=7)).date()
+                where_clauses.append('DATE(created_at) >= ?')
+                params.append(str(week_ago))
         
         if where_clauses:
             query = f'SELECT * FROM tasks WHERE {" AND ".join(where_clauses)} ORDER BY created_at DESC'
