@@ -59,6 +59,18 @@ def export_tasks(args):
     count = exporter.export_to_json(filename)
     print(f"Exported {count} tasks to {filename}")
 
+def edit_task(args):
+    service = TaskService()
+    
+    title = args.title if hasattr(args, 'title') and args.title else None
+    description = args.description if hasattr(args, 'description') and args.description else None
+    tags = args.tags if hasattr(args, 'tags') and args.tags else None
+    
+    if service.update_task(args.id, title, description, tags):
+        print(f"Task {args.id} updated.")
+    else:
+        print(f"Task {args.id} not found or no changes made.")
+
 def main():
     parser = argparse.ArgumentParser(description='Local TODO manager')
     subparsers = parser.add_subparsers(dest='command', help='Available commands')
@@ -86,6 +98,13 @@ def main():
     export_parser = subparsers.add_parser('export', help='Export tasks to JSON')
     export_parser.add_argument('-o', '--output', help='Output filename (default: tasks.json)')
     export_parser.set_defaults(func=export_tasks)
+    
+    edit_parser = subparsers.add_parser('edit', help='Edit task')
+    edit_parser.add_argument('id', type=int, help='Task ID')
+    edit_parser.add_argument('--title', help='New task title')
+    edit_parser.add_argument('--description', help='New task description')
+    edit_parser.add_argument('--tags', help='New task tags')
+    edit_parser.set_defaults(func=edit_task)
     
     args = parser.parse_args()
     

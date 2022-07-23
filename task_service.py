@@ -74,3 +74,35 @@ class TaskService:
         conn.commit()
         conn.close()
         return updated
+    
+    def update_task(self, task_id, title=None, description=None, tags=None):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        
+        updates = []
+        params = []
+        
+        if title is not None:
+            updates.append('title = ?')
+            params.append(title)
+        
+        if description is not None:
+            updates.append('description = ?')
+            params.append(description)
+        
+        if tags is not None:
+            updates.append('tags = ?')
+            params.append(tags)
+        
+        if updates:
+            updates.append('updated_at = CURRENT_TIMESTAMP')
+            params.append(task_id)
+            query = f'UPDATE tasks SET {", ".join(updates)} WHERE id = ?'
+            cursor.execute(query, params)
+            updated = cursor.rowcount > 0
+        else:
+            updated = False
+        
+        conn.commit()
+        conn.close()
+        return updated
