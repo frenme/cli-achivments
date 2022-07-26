@@ -71,6 +71,22 @@ def edit_task(args):
     else:
         print(f"Task {args.id} not found or no changes made.")
 
+def show_task(args):
+    service = TaskService()
+    task = service.get_task_by_id(args.id)
+    
+    if not task:
+        print(f"Task {args.id} not found.")
+        return
+    
+    print(f"Task ID: {task.id}")
+    print(f"Title: {task.title}")
+    print(f"Description: {task.description}")
+    print(f"Status: {task.status}")
+    print(f"Tags: {task.tags}")
+    print(f"Created: {task.created_at}")
+    print(f"Updated: {task.updated_at}")
+
 def main():
     parser = argparse.ArgumentParser(description='Local TODO manager')
     subparsers = parser.add_subparsers(dest='command', help='Available commands')
@@ -105,6 +121,10 @@ def main():
     edit_parser.add_argument('--description', help='New task description')
     edit_parser.add_argument('--tags', help='New task tags')
     edit_parser.set_defaults(func=edit_task)
+    
+    show_parser = subparsers.add_parser('show', help='Show task details')
+    show_parser.add_argument('id', type=int, help='Task ID')
+    show_parser.set_defaults(func=show_task)
     
     args = parser.parse_args()
     

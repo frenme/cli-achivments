@@ -106,3 +106,14 @@ class TaskService:
         conn.commit()
         conn.close()
         return updated
+    
+    def get_task_by_id(self, task_id):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM tasks WHERE id = ?', (task_id,))
+        row = cursor.fetchone()
+        conn.close()
+        
+        if row:
+            return Task.from_row(row)
+        return None
