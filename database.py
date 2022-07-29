@@ -17,6 +17,7 @@ class TaskDatabase:
                 description TEXT,
                 status TEXT DEFAULT 'pending',
                 tags TEXT,
+                priority TEXT DEFAULT 'medium',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
