@@ -7,13 +7,13 @@ class TaskService:
     def __init__(self, db_path="tasks.db"):
         self.db = TaskDatabase(db_path)
     
-    def add_task(self, title, description="", tags=""):
+    def add_task(self, title, description="", tags="", priority="medium"):
         conn = self.db.get_connection()
         cursor = conn.cursor()
         cursor.execute('''
-            INSERT INTO tasks (title, description, tags)
-            VALUES (?, ?, ?)
-        ''', (title, description, tags))
+            INSERT INTO tasks (title, description, tags, priority)
+            VALUES (?, ?, ?, ?)
+        ''', (title, description, tags, priority))
         task_id = cursor.lastrowid
         conn.commit()
         conn.close()
@@ -75,7 +75,7 @@ class TaskService:
         conn.close()
         return updated
     
-    def update_task(self, task_id, title=None, description=None, tags=None):
+    def update_task(self, task_id, title=None, description=None, tags=None, priority=None):
         conn = self.db.get_connection()
         cursor = conn.cursor()
         
@@ -93,6 +93,10 @@ class TaskService:
         if tags is not None:
             updates.append('tags = ?')
             params.append(tags)
+        
+        if priority is not None:
+            updates.append('priority = ?')
+            params.append(priority)
         
         if updates:
             updates.append('updated_at = CURRENT_TIMESTAMP')

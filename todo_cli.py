@@ -7,7 +7,8 @@ from tabulate import tabulate
 
 def add_task(args):
     service = TaskService()
-    task_id = service.add_task(args.title, args.description or "", args.tags or "")
+    priority = getattr(args, 'priority', 'medium')
+    task_id = service.add_task(args.title, args.description or "", args.tags or "", priority)
     print(f"Task added with ID: {task_id}")
 
 def list_tasks(args):
@@ -27,16 +28,20 @@ def list_tasks(args):
         description = task.description[:50] + "..." if len(task.description) > 50 else task.description
         tags = task.tags or ""
         
+        priority_icons = {"high": "🔴", "medium": "🟡", "low": "🟢"}
+        priority_icon = priority_icons.get(task.priority, "🟡")
+        
         table_data.append([
             task.id,
             status_icon,
+            priority_icon,
             task.title,
             description,
             tags,
             str(task.created_at)[:19]
         ])
     
-    headers = ["ID", "Status", "Title", "Description", "Tags", "Created"]
+    headers = ["ID", "Status", "Priority", "Title", "Description", "Tags", "Created"]
     print(tabulate(table_data, headers=headers, tablefmt="grid"))
 
 def delete_task(args):
@@ -65,8 +70,9 @@ def edit_task(args):
     title = args.title if hasattr(args, 'title') and args.title else None
     description = args.description if hasattr(args, 'description') and args.description else None
     tags = args.tags if hasattr(args, 'tags') and args.tags else None
+    priority = args.priority if hasattr(args, 'priority') and args.priority else None
     
-    if service.update_task(args.id, title, description, tags):
+    if service.update_task(args.id, title, description, tags, priority):
         print(f"Task {args.id} updated.")
     else:
         print(f"Task {args.id} not found or no changes made.")
@@ -83,6 +89,7 @@ def show_task(args):
     print(f"Title: {task.title}")
     print(f"Description: {task.description}")
     print(f"Status: {task.status}")
+    print(f"Priority: {task.priority}")
     print(f"Tags: {task.tags}")
     print(f"Created: {task.created_at}")
     print(f"Updated: {task.updated_at}")
@@ -95,6 +102,7 @@ def main():
     add_parser.add_argument('title', help='Task title')
     add_parser.add_argument('-d', '--description', help='Task description')
     add_parser.add_argument('-t', '--tags', help='Task tags')
+    add_parser.add_argument('-p', '--priority', choices=['low', 'medium', 'high'], default='medium', help='Task priority')
     add_parser.set_defaults(func=add_task)
     
     list_parser = subparsers.add_parser('list', help='List all tasks')
@@ -120,6 +128,7 @@ def main():
     edit_parser.add_argument('--title', help='New task title')
     edit_parser.add_argument('--description', help='New task description')
     edit_parser.add_argument('--tags', help='New task tags')
+    edit_parser.add_argument('--priority', choices=['low', 'medium', 'high'], help='New task priority')
     edit_parser.set_defaults(func=edit_task)
     
     show_parser = subparsers.add_parser('show', help='Show task details')
