@@ -16,7 +16,8 @@ def list_tasks(args):
     status_filter = getattr(args, 'status', None)
     tag_filter = getattr(args, 'tag', None)
     date_filter = getattr(args, 'date', None)
-    tasks = service.get_all_tasks(status_filter, tag_filter, date_filter)
+    priority_filter = getattr(args, 'priority', None)
+    tasks = service.get_all_tasks(status_filter, tag_filter, date_filter, priority_filter)
     
     if not tasks:
         print("No tasks found.")
@@ -109,6 +110,7 @@ def main():
     list_parser.add_argument('-s', '--status', choices=['pending', 'completed'], help='Filter by status')
     list_parser.add_argument('--tag', help='Filter by tag')
     list_parser.add_argument('-d', '--date', choices=['today', 'week'], help='Filter by date')
+    list_parser.add_argument('--priority', choices=['low', 'medium', 'high'], help='Filter by priority')
     list_parser.set_defaults(func=list_tasks)
     
     delete_parser = subparsers.add_parser('delete', help='Delete task')
