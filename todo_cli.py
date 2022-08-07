@@ -59,6 +59,13 @@ def complete_task(args):
     else:
         print(f"Task {args.id} not found.")
 
+def reopen_task(args):
+    service = TaskService()
+    if service.update_task_status(args.id, "pending"):
+        print(f"Task {args.id} reopened.")
+    else:
+        print(f"Task {args.id} not found.")
+
 def export_tasks(args):
     exporter = TaskExporter()
     filename = args.output or "tasks.json"
@@ -120,6 +127,10 @@ def main():
     complete_parser = subparsers.add_parser('complete', help='Mark task as completed')
     complete_parser.add_argument('id', type=int, help='Task ID')
     complete_parser.set_defaults(func=complete_task)
+    
+    reopen_parser = subparsers.add_parser('reopen', help='Reopen completed task')
+    reopen_parser.add_argument('id', type=int, help='Task ID')
+    reopen_parser.set_defaults(func=reopen_task)
     
     export_parser = subparsers.add_parser('export', help='Export tasks to JSON')
     export_parser.add_argument('-o', '--output', help='Output filename (default: tasks.json)')
