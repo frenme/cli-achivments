@@ -48,11 +48,13 @@ class TaskService:
                 where_clauses.append('DATE(created_at) >= ?')
                 params.append(str(week_ago))
         
+        priority_order = "CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 2 END"
+        
         if where_clauses:
-            query = f'SELECT * FROM tasks WHERE {" AND ".join(where_clauses)} ORDER BY created_at DESC'
+            query = f'SELECT * FROM tasks WHERE {" AND ".join(where_clauses)} ORDER BY {priority_order}, created_at DESC'
             cursor.execute(query, params)
         else:
-            cursor.execute('SELECT * FROM tasks ORDER BY created_at DESC')
+            cursor.execute(f'SELECT * FROM tasks ORDER BY {priority_order}, created_at DESC')
         
         rows = cursor.fetchall()
         conn.close()
