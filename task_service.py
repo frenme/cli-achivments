@@ -127,3 +127,25 @@ class TaskService:
         if row:
             return Task.from_row(row)
         return None
+    
+    def get_task_stats(self):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute('SELECT COUNT(*) FROM tasks WHERE status = "pending"')
+        pending_count = cursor.fetchone()[0]
+        
+        cursor.execute('SELECT COUNT(*) FROM tasks WHERE status = "completed"')
+        completed_count = cursor.fetchone()[0]
+        
+        cursor.execute('SELECT COUNT(*) FROM tasks WHERE priority = "high" AND status = "pending"')
+        high_priority_count = cursor.fetchone()[0]
+        
+        conn.close()
+        
+        return {
+            'pending': pending_count,
+            'completed': completed_count,
+            'high_priority': high_priority_count,
+            'total': pending_count + completed_count
+        }

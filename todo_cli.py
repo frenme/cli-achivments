@@ -102,6 +102,20 @@ def show_task(args):
     print(f"Created: {task.created_at}")
     print(f"Updated: {task.updated_at}")
 
+def show_stats(args):
+    service = TaskService()
+    stats = service.get_task_stats()
+    
+    print("Task Statistics:")
+    print(f"Total tasks: {stats['total']}")
+    print(f"Pending: {stats['pending']}")
+    print(f"Completed: {stats['completed']}")
+    print(f"High priority pending: {stats['high_priority']}")
+    
+    if stats['total'] > 0:
+        completion_rate = (stats['completed'] / stats['total']) * 100
+        print(f"Completion rate: {completion_rate:.1f}%")
+
 def main():
     parser = argparse.ArgumentParser(description='Local TODO manager')
     subparsers = parser.add_subparsers(dest='command', help='Available commands')
@@ -147,6 +161,9 @@ def main():
     show_parser = subparsers.add_parser('show', help='Show task details')
     show_parser.add_argument('id', type=int, help='Task ID')
     show_parser.set_defaults(func=show_task)
+    
+    stats_parser = subparsers.add_parser('stats', help='Show task statistics')
+    stats_parser.set_defaults(func=show_stats)
     
     args = parser.parse_args()
     
