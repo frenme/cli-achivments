@@ -19,7 +19,7 @@ class TaskService:
         conn.close()
         return task_id
     
-    def get_all_tasks(self, status_filter=None, tag_filter=None, date_filter=None, priority_filter=None):
+    def get_all_tasks(self, status_filter=None, tag_filter=None, date_filter=None, priority_filter=None, search_term=None):
         conn = self.db.get_connection()
         cursor = conn.cursor()
         
@@ -37,6 +37,10 @@ class TaskService:
         if priority_filter:
             where_clauses.append('priority = ?')
             params.append(priority_filter)
+        
+        if search_term:
+            where_clauses.append('(title LIKE ? OR description LIKE ?)')
+            params.extend([f'%{search_term}%', f'%{search_term}%'])
         
         if date_filter:
             if date_filter == 'today':
