@@ -4,10 +4,11 @@ import sys
 from task_service import TaskService
 from export import TaskExporter
 from tabulate import tabulate
+from config import config
 
 def add_task(args):
-    service = TaskService()
-    priority = getattr(args, 'priority', 'medium')
+    service = TaskService(config.db_path)
+    priority = getattr(args, 'priority', config.default_priority)
     task_id = service.add_task(args.title, args.description or "", args.tags or "", priority)
     print(f"Task added with ID: {task_id}")
 
@@ -26,12 +27,11 @@ def list_tasks(args):
     
     table_data = []
     for task in tasks:
-        status_icon = "✓" if task.status == "completed" else "○"
+        status_icon = config.status_icons.get(task.status, "○")
         description = task.description[:50] + "..." if len(task.description) > 50 else task.description
         tags = task.tags or ""
         
-        priority_icons = {"high": "🔴", "medium": "🟡", "low": "🟢"}
-        priority_icon = priority_icons.get(task.priority, "🟡")
+        priority_icon = config.priority_icons.get(task.priority, "🟡")
         
         table_data.append([
             task.id,
@@ -44,7 +44,7 @@ def list_tasks(args):
         ])
     
     headers = ["ID", "Status", "Priority", "Title", "Description", "Tags", "Created"]
-    print(tabulate(table_data, headers=headers, tablefmt="grid"))
+    print(tabulate(table_data, headers=headers, tablefmt=config.table_format))
 
 def delete_task(args):
     service = TaskService()
