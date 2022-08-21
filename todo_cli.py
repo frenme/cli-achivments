@@ -13,7 +13,7 @@ def add_task(args):
     print(f"Task added with ID: {task_id}")
 
 def list_tasks(args):
-    service = TaskService()
+    service = TaskService(config.db_path)
     status_filter = getattr(args, 'status', None)
     tag_filter = getattr(args, 'tag', None)
     date_filter = getattr(args, 'date', None)
@@ -47,34 +47,34 @@ def list_tasks(args):
     print(tabulate(table_data, headers=headers, tablefmt=config.table_format))
 
 def delete_task(args):
-    service = TaskService()
+    service = TaskService(config.db_path)
     if service.delete_task(args.id):
         print(f"Task {args.id} deleted.")
     else:
         print(f"Task {args.id} not found.")
 
 def complete_task(args):
-    service = TaskService()
+    service = TaskService(config.db_path)
     if service.update_task_status(args.id, "completed"):
         print(f"Task {args.id} marked as completed.")
     else:
         print(f"Task {args.id} not found.")
 
 def reopen_task(args):
-    service = TaskService()
+    service = TaskService(config.db_path)
     if service.update_task_status(args.id, "pending"):
         print(f"Task {args.id} reopened.")
     else:
         print(f"Task {args.id} not found.")
 
 def export_tasks(args):
-    exporter = TaskExporter()
+    exporter = TaskExporter(config.db_path)
     filename = args.output or "tasks.json"
     count = exporter.export_to_json(filename)
     print(f"Exported {count} tasks to {filename}")
 
 def import_tasks(args):
-    exporter = TaskExporter()
+    exporter = TaskExporter(config.db_path)
     filename = args.input or "tasks.json"
     count = exporter.import_from_json(filename)
     
@@ -84,7 +84,7 @@ def import_tasks(args):
         print(f"Imported {count} tasks from {filename}")
 
 def edit_task(args):
-    service = TaskService()
+    service = TaskService(config.db_path)
     
     title = args.title if hasattr(args, 'title') and args.title else None
     description = args.description if hasattr(args, 'description') and args.description else None
@@ -97,7 +97,7 @@ def edit_task(args):
         print(f"Task {args.id} not found or no changes made.")
 
 def show_task(args):
-    service = TaskService()
+    service = TaskService(config.db_path)
     task = service.get_task_by_id(args.id)
     
     if not task:
@@ -114,7 +114,7 @@ def show_task(args):
     print(f"Updated: {task.updated_at}")
 
 def show_stats(args):
-    service = TaskService()
+    service = TaskService(config.db_path)
     stats = service.get_task_stats()
     
     print("Task Statistics:")
