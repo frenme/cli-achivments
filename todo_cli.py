@@ -5,11 +5,34 @@ from task_service import TaskService
 from export import TaskExporter
 from tabulate import tabulate
 from config import config
+from validators import validate_task_title, validate_task_description, validate_tags, validate_priority
 
 def add_task(args):
-    service = TaskService(config.db_path)
+    valid, msg = validate_task_title(args.title)
+    if not valid:
+        print(f"Error: {msg}")
+        return
+    
+    description = args.description or ""
+    valid, msg = validate_task_description(description)
+    if not valid:
+        print(f"Error: {msg}")
+        return
+    
+    tags = args.tags or ""
+    valid, msg = validate_tags(tags)
+    if not valid:
+        print(f"Error: {msg}")
+        return
+    
     priority = getattr(args, 'priority', config.default_priority)
-    task_id = service.add_task(args.title, args.description or "", args.tags or "", priority)
+    valid, msg = validate_priority(priority)
+    if not valid:
+        print(f"Error: {msg}")
+        return
+    
+    service = TaskService(config.db_path)
+    task_id = service.add_task(args.title, description, tags, priority)
     print(f"Task added with ID: {task_id}")
 
 def list_tasks(args):
