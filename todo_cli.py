@@ -6,6 +6,7 @@ from export import TaskExporter
 from tabulate import tabulate
 from config import config
 from validators import validate_task_title, validate_task_description, validate_tags, validate_priority
+from utils import format_date, truncate_text, get_completion_percentage
 
 def add_task(args):
     valid, msg = validate_task_title(args.title)
@@ -51,7 +52,7 @@ def list_tasks(args):
     table_data = []
     for task in tasks:
         status_icon = config.status_icons.get(task.status, "○")
-        description = task.description[:50] + "..." if len(task.description) > 50 else task.description
+        description = truncate_text(task.description, 50)
         tags = task.tags or ""
         
         priority_icon = config.priority_icons.get(task.priority, "🟡")
@@ -63,7 +64,7 @@ def list_tasks(args):
             task.title,
             description,
             tags,
-            str(task.created_at)[:19]
+            format_date(task.created_at)
         ])
     
     headers = ["ID", "Status", "Priority", "Title", "Description", "Tags", "Created"]
@@ -147,7 +148,7 @@ def show_stats(args):
     print(f"High priority pending: {stats['high_priority']}")
     
     if stats['total'] > 0:
-        completion_rate = (stats['completed'] / stats['total']) * 100
+        completion_rate = get_completion_percentage(stats['completed'], stats['total'])
         print(f"Completion rate: {completion_rate:.1f}%")
 
 def main():
