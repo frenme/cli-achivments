@@ -151,6 +151,21 @@ def show_stats(args):
         completion_rate = get_completion_percentage(stats['completed'], stats['total'])
         print(f"Completion rate: {completion_rate:.1f}%")
 
+def show_help():
+    print("TODO CLI - Local Task Manager")
+    print("\nAvailable commands:")
+    print("  add      - Add a new task")
+    print("  list     - List tasks with optional filters")
+    print("  show     - Show detailed task information")
+    print("  edit     - Edit an existing task")
+    print("  complete - Mark task as completed")
+    print("  reopen   - Reopen a completed task")
+    print("  delete   - Delete a task")
+    print("  stats    - Show task statistics")
+    print("  export   - Export tasks to JSON")
+    print("  import   - Import tasks from JSON")
+    print("\nFor detailed help on any command, use: python todo_cli.py <command> --help")
+
 def main():
     parser = argparse.ArgumentParser(description='Local TODO manager')
     subparsers = parser.add_subparsers(dest='command', help='Available commands')
@@ -210,7 +225,7 @@ def main():
     if hasattr(args, 'func'):
         args.func(args)
     else:
-        parser.print_help()
+        show_help()
 
 if __name__ == "__main__":
     main()
