@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+"""
+TODO CLI - Local Task Manager
+
+A command-line task management application with SQLite backend.
+Supports task creation, editing, filtering, and JSON export/import.
+"""
 import argparse
 import sys
 from task_service import TaskService
