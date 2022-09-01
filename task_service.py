@@ -153,3 +153,12 @@ class TaskService:
             'high_priority': high_priority_count,
             'total': pending_count + completed_count
         }
+    
+    def clear_completed_tasks(self):
+        conn = self.db.get_connection()
+        cursor = conn.cursor()
+        cursor.execute('DELETE FROM tasks WHERE status = "completed"')
+        deleted_count = cursor.rowcount
+        conn.commit()
+        conn.close()
+        return deleted_count

@@ -157,6 +157,11 @@ def show_stats(args):
         completion_rate = get_completion_percentage(stats['completed'], stats['total'])
         print(f"Completion rate: {completion_rate:.1f}%")
 
+def clear_completed(args):
+    service = TaskService(config.db_path)
+    count = service.clear_completed_tasks()
+    print(f"Deleted {count} completed tasks.")
+
 def show_help():
     print("TODO CLI - Local Task Manager")
     print("\nAvailable commands:")
@@ -225,6 +230,9 @@ def main():
     
     stats_parser = subparsers.add_parser('stats', help='Show task statistics')
     stats_parser.set_defaults(func=show_stats)
+    
+    clear_parser = subparsers.add_parser('clear', help='Clear all completed tasks')
+    clear_parser.set_defaults(func=clear_completed)
     
     args = parser.parse_args()
     
