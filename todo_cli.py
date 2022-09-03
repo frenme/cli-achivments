@@ -13,6 +13,7 @@ from tabulate import tabulate
 from config import config
 from validators import validate_task_title, validate_task_description, validate_tags, validate_priority
 from utils import format_date, truncate_text, get_completion_percentage
+from version import __version__
 
 def add_task(args):
     valid, msg = validate_task_title(args.title)
@@ -162,8 +163,11 @@ def clear_completed(args):
     count = service.clear_completed_tasks()
     print(f"Deleted {count} completed tasks.")
 
+def show_version(args):
+    print(f"TODO CLI version {__version__}")
+
 def show_help():
-    print("TODO CLI - Local Task Manager")
+    print(f"TODO CLI - Local Task Manager v{__version__}")
     print("\nAvailable commands:")
     print("  add      - Add a new task")
     print("  list     - List tasks with optional filters")
@@ -175,6 +179,8 @@ def show_help():
     print("  stats    - Show task statistics")
     print("  export   - Export tasks to JSON")
     print("  import   - Import tasks from JSON")
+    print("  clear    - Clear all completed tasks")
+    print("  version  - Show version information")
     print("\nFor detailed help on any command, use: python todo_cli.py <command> --help")
 
 def main():
@@ -233,6 +239,9 @@ def main():
     
     clear_parser = subparsers.add_parser('clear', help='Clear all completed tasks')
     clear_parser.set_defaults(func=clear_completed)
+    
+    version_parser = subparsers.add_parser('version', help='Show version information')
+    version_parser.set_defaults(func=show_version)
     
     args = parser.parse_args()
     
