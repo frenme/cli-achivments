@@ -245,10 +245,17 @@ def main():
     
     args = parser.parse_args()
     
-    if hasattr(args, 'func'):
-        args.func(args)
-    else:
-        show_help()
+    try:
+        if hasattr(args, 'func'):
+            args.func(args)
+        else:
+            show_help()
+    except KeyboardInterrupt:
+        print("\nOperation cancelled by user.")
+        sys.exit(1)
+    except Exception as e:
+        print(f"Error: {e}")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
