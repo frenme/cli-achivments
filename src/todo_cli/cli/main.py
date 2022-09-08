@@ -7,13 +7,13 @@ Supports task creation, editing, filtering, and JSON export/import.
 """
 import argparse
 import sys
-from task_service import TaskService
-from export import TaskExporter
-from simple_table import tabulate
-from config import config
-from validators import validate_task_title, validate_task_description, validate_tags, validate_priority
-from utils import format_date, truncate_text, get_completion_percentage
-from version import __version__
+from ..core.task_service import TaskService
+from ..utils.export import TaskExporter
+from ..utils.simple_table import tabulate
+from ..config import config
+from ..utils.validators import validate_task_title, validate_task_description, validate_tags, validate_priority
+from ..utils.utils import format_date, truncate_text, get_completion_percentage
+from ..version import __version__
 
 def add_task(args):
     valid, msg = validate_task_title(args.title)

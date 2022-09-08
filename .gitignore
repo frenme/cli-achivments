@@ -8,3 +8,8 @@ __pycache__/
 *.db
 *.sqlite
 .DS_Store
+build/
+dist/
+*.egg-info/
+.venv/
+venv/

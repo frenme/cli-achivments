@@ -1,5 +1,5 @@
 from datetime import datetime
-from database import TaskDatabase
+from .database import TaskDatabase
 
 class Task:
     def __init__(self, title, description="", tags="", task_id=None, 

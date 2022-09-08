@@ -1,5 +1,5 @@
-from database import TaskDatabase
-from models import Task
+from .database import TaskDatabase
+from .models import Task
 import sqlite3
 from datetime import datetime, timedelta
 

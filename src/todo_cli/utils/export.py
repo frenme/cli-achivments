@@ -1,5 +1,5 @@
 import json
-from task_service import TaskService
+from ..core.task_service import TaskService
 
 class TaskExporter:
     def __init__(self, db_path="tasks.db"):
